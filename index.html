@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700;800;900&family=Lilita+One&family=Luckiest+Guy&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   
   <style>
     @font-face {
@@ -1189,6 +1189,609 @@
         max-height: 64vh !important;
       }
     }
+
+    /* BLUR: extra room so the blur fades out instead of being cut in straight lines (dice stay in place) */
+    body.blur-active #diceContainer {
+      margin: -30px -40px !important;
+      padding: 46px !important;
+    }
+
+    body.blur-active #rollOverlay .overlay-dice-container {
+      margin: -40px !important;
+      padding: 50px !important;
+    }
+
+    /* SLOW REVEAL */
+    .blur-btn.slow-reveal-btn {
+      width: auto !important;
+      min-width: 160px !important;
+      max-width: 230px !important;
+    }
+
+    .big-die.sr-die {
+      position: relative;
+    }
+
+    .big-die.sr-die .big-die-dot {
+      position: relative;
+      z-index: 1;
+    }
+
+    .big-die.sr-rattle {
+      animation: srRattle 0.09s linear infinite;
+    }
+
+    .big-die.sr-windup {
+      animation: srWindup 0.15s ease-in 1 forwards;
+    }
+
+    .big-die.sr-pop {
+      z-index: 2;
+      animation: srPop var(--sr-pop, 460ms) cubic-bezier(0.2, 0.9, 0.3, 1) 1 both;
+    }
+
+    .big-die.sr-hop {
+      animation: srHop 0.46s cubic-bezier(0.3, 0.8, 0.4, 1) 1 both;
+      animation-delay: var(--sr-delay, 0ms);
+    }
+
+    .sr-fill {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      border-radius: 8px;
+      background: var(--sr-color, #E6E6E6);
+      -webkit-clip-path: circle(0% at 50% 50%);
+      clip-path: circle(0% at 50% 50%);
+      pointer-events: none;
+      animation: srFill var(--sr-fill, 170ms) cubic-bezier(0.2, 0.8, 0.3, 1) 1 forwards;
+    }
+
+    #rollOverlay .overlay-dice-container.sr-thud {
+      animation: srThud 0.16s ease-out 1;
+    }
+
+    @keyframes srRattle {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-1.5px, 1px) rotate(-1.5deg); }
+      50% { transform: translate(1.5px, -1px) rotate(1.5deg); }
+      75% { transform: translate(-1px, -1px) rotate(-1deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes srWindup {
+      0% { transform: translateY(0) scale(1, 1); }
+      100% { transform: translateY(4px) scale(1.08, 0.86); }
+    }
+
+    @keyframes srPop {
+      0% { transform: translateY(4px) scale(1.08, 0.86); }
+      28% { transform: translateY(-16px) scale(0.92, 1.14); }
+      52% { transform: translateY(0) scale(1.12, 0.9); }
+      72% { transform: translateY(-3px) scale(0.97, 1.04); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    @keyframes srFill {
+      0% { -webkit-clip-path: circle(0% at 50% 50%); clip-path: circle(0% at 50% 50%); }
+      100% { -webkit-clip-path: circle(75% at 50% 50%); clip-path: circle(75% at 50% 50%); }
+    }
+
+    @keyframes srThud {
+      0% { transform: translateY(0); }
+      35% { transform: translateY(3px); }
+      70% { transform: translateY(-1px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes srHop {
+      0% { transform: translateY(0) scale(1, 1); }
+      35% { transform: translateY(-12px) scale(0.96, 1.06); }
+      60% { transform: translateY(0) scale(1.06, 0.94); }
+      80% { transform: translateY(-2px) scale(0.99, 1.01); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .big-die.sr-rattle,
+      .big-die.sr-windup,
+      .big-die.sr-pop,
+      .big-die.sr-hop,
+      #rollOverlay .overlay-dice-container.sr-thud {
+        animation: none;
+      }
+
+      .sr-fill {
+        animation: none;
+        -webkit-clip-path: none;
+        clip-path: none;
+      }
+    }
+
+    /* VIP LOG OUT */
+    .vip-logout-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .vip-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--theme-accent, #FFFFFF);
+    }
+
+    .vip-logout-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    /* SITE INFO BOARD (white board at the bottom of the page) */
+    .site-info-board {
+      background: #FFFFFF;
+      color: #111111;
+      margin-top: 30px;
+      padding: 46px 40px 36px 40px;
+      width: 100%;
+      box-sizing: border-box;
+      font-family: 'Fredoka', sans-serif;
+      text-align: left;
+    }
+
+    .site-info-board-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .site-info-columns {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 30px 24px;
+    }
+
+    .site-info-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .site-info-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #111111;
+      letter-spacing: 0.2px;
+      text-transform: none;
+      text-shadow: none;
+      margin: 0 0 22px 0;
+    }
+
+    .site-info-link,
+    .site-info-bottom-link {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #707072;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .site-info-link:hover,
+    .site-info-bottom-link:hover {
+      color: #111111;
+    }
+
+    .site-info-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 26px;
+      margin-top: 60px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #707072;
+    }
+
+    .site-info-bottom-link {
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 700px) {
+      .site-info-board {
+        padding: 36px 22px 30px 22px;
+      }
+
+      .site-info-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .site-info-bottom {
+        margin-top: 44px;
+      }
+    }
+
+    /* Refresh countdown: small card next to the left Top Streamers list for the whole 5 minutes */
+    .reset-modal-overlay.minimized.side-timer .reset-modal-card {
+      position: fixed !important;
+      left: var(--rn-left, 10px) !important;
+      top: var(--rn-top, 10px) !important;
+      width: var(--rn-width, 200px) !important;
+      max-width: none !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .reset-modal-overlay.side-timer {
+      transition: opacity 0.5s ease;
+    }
+
+    .reset-modal-overlay.side-timer .reset-modal-card,
+    .reset-modal-overlay.side-timer .reset-modal-card * {
+      transition: none;
+    }
+
+    /* VIP reset notice under the ROLL AGAIN button */
+    .vip-reset-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-radius: 14px;
+      color: #111111;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: center;
+      /* 14px of visible space above and below (the ROLL AGAIN button has a 12px margin and a 4px edge) */
+      margin-top: -6px;
+      margin-bottom: 2px;
+      /* sit above the ROLL AGAIN button's soft shadow so the box stays pure white */
+      position: relative;
+      z-index: 1;
+    }
+
+    .vip-reset-notice-icon {
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .vip-reset-notice-text a {
+      color: #5865F2;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Second notice (fake accounts warning) right under the first: 14px between them too */
+    .vip-reset-notice.scam-notice {
+      margin-top: 0;
+    }
+
+    /* Small "reset to 0" button under the counter number (the number itself doesn't move) */
+    .counter-number-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .counter-reset-btn {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      line-height: 1.3;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .counter-reset-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+    }
+
+    .counter-reset-btn:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* ===== PHONES & TABLETS: screens too narrow for the 3-column layout (desktop is unchanged) ===== */
+    @media (max-width: 1049px) {
+      /* Game box on top, the two streamer columns under it */
+      .main-layout {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 250px));
+        justify-content: center;
+        align-items: start;
+        gap: 15px;
+        padding: 0 10px 20px 10px;
+      }
+
+      .main-layout > .game-center {
+        grid-column: 1 / -1;
+        order: -1;
+        justify-self: center;
+        width: 100%;
+        max-width: 520px;
+        min-width: 0;
+        margin-bottom: 0;
+      }
+
+      .main-layout > div {
+        width: 100% !important;
+        min-width: 0;
+      }
+
+      /* 5-minute countdown card: always top-left so it stays on screen */
+      .reset-modal-overlay.minimized.side-timer .reset-modal-card {
+        left: 10px !important;
+        top: 10px !important;
+        width: 200px !important;
+      }
+    }
+
+    @media (max-width: 560px) {
+      /* Logo: a little side space so the VIP corner badge stays on screen */
+      header {
+        padding-left: 22px !important;
+        padding-right: 22px !important;
+        box-sizing: border-box !important;
+      }
+
+      .header-vip-corner-badge {
+        font-size: 21px !important;
+        top: 18px;
+        right: -13px;
+      }
+
+      /* VIP room title row */
+      .external-vip-banner {
+        padding: 0 10px;
+      }
+
+      .vip-subtitle {
+        font-size: 15px !important;
+      }
+
+      /* One column, full width */
+      .main-layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 8px 20px 8px;
+      }
+
+      .main-layout > .game-center {
+        padding: 15px 12px;
+      }
+
+      .game-center .roll-title {
+        font-size: 24px !important;
+        letter-spacing: 1.5px !important;
+      }
+
+      .controls {
+        gap: 6px !important;
+      }
+
+      .controls select {
+        font-size: 14px !important;
+        letter-spacing: 0.5px !important;
+        padding: 10px 22px 10px 8px !important;
+        background-position: right 7px center !important;
+        background-size: 12px !important;
+      }
+
+      /* 4 dice still fit on one row */
+      .die {
+        width: 74px !important;
+        height: 74px !important;
+        border-width: 6.5px !important;
+      }
+
+      .die-dot {
+        width: 13px !important;
+        height: 13px !important;
+      }
+
+      /* Counter: smaller pieces so nothing overlaps */
+      .counter-row {
+        padding: 12px 10px !important;
+      }
+
+      .counter-side {
+        min-width: 38px !important;
+      }
+
+      .counter-center {
+        font-size: 34px !important;
+      }
+
+      .counter-item-selector {
+        right: calc(50% + 28px) !important;
+      }
+
+      .selected-item-btn {
+        padding: 4px 6px !important;
+        gap: 4px !important;
+      }
+
+      .item-img-display {
+        width: 34px !important;
+        height: 34px !important;
+      }
+
+      .counter-reset-btn {
+        margin-top: 5px;
+      }
+
+      /* Wheel fits the screen (it is drawn at full size and scaled down) */
+      .wheel-canvas-container {
+        width: min(360px, calc(100vw - 58px));
+        height: min(360px, calc(100vw - 58px));
+      }
+
+      #wheelCanvas {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+      }
+
+      /* ROLL AGAIN / SPIN WHEEL: text stays on one line in every language */
+      .roll-btn {
+        font-size: min(22px, calc((100vw - 84px) / 13.4)) !important;
+      }
+
+      /* Rolling screen */
+      .overlay-title {
+        font-size: 26px;
+        text-align: center;
+        max-width: 94vw;
+      }
+
+      .big-die {
+        width: 74px !important;
+        height: 74px !important;
+        border-width: 6.5px !important;
+      }
+
+      .big-die-dot {
+        width: 13px !important;
+        height: 13px !important;
+      }
+
+      /* "VIP Access Granted" message: fully hidden until it shows */
+      .success-toast {
+        top: -200px;
+        width: max-content;
+        max-width: calc(100vw - 32px);
+        box-sizing: border-box;
+        font-size: 14px;
+        padding: 10px 18px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      /* Wheel quick buttons: 3 per row instead of 5 */
+      .wheel-quick-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 359px) {
+      /* Very small phones: counter a bit smaller again */
+      .counter-center {
+        font-size: 30px !important;
+      }
+
+      .counter-item-selector {
+        right: calc(50% + 24px) !important;
+      }
+
+      .item-img-display {
+        width: 30px !important;
+        height: 30px !important;
+      }
+    }
+
+    /* Bottom bar on narrow screens: buttons wrap instead of covering each other */
+    @media (max-width: 820px) {
+      body {
+        padding-bottom: 93px;
+      }
+
+      .site-footer {
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 8px 12px !important;
+      }
+
+      .footer-center-group {
+        position: static;
+        left: auto;
+        transform: none;
+      }
+
+      /* News ticker gets its own full-width row */
+      .news-ticker-bar {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        transform: none !important;
+        order: 3;
+        flex: 1 1 100%;
+        height: 30px !important;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding-bottom: 85px;
+      }
+
+      .site-footer {
+        gap: 6px 8px !important;
+        padding: 6px 8px !important;
+      }
+
+      .footer-left-group,
+      .footer-center-group {
+        gap: 8px;
+      }
+
+      /* Phones: two rows of buttons, no ticker */
+      .news-ticker-bar {
+        display: none !important;
+      }
+
+      .vip-footer-btn,
+      .lang-footer-btn {
+        height: 32px !important;
+        font-size: 12px !important;
+        padding: 0 10px !important;
+      }
+
+      .tiktok-footer-btn,
+      .discord-footer-btn {
+        height: 32px !important;
+        line-height: 32px !important;
+        padding: 0 12px !important;
+        font-size: 12px !important;
+        box-sizing: border-box !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1204,6 +1807,7 @@
     <div class="external-vip-banner-inner">
       <img src="" alt="Streamer PFP" id="vip-pfp" class="vip-pfp">
       <h3 id="vip-room-name" class="vip-subtitle">USERNAME'S VIP ROOM</h3>
+      <button id="vipLogoutBtn" class="vip-logout-btn" onclick="vipLogout()" data-i18n="vipLogout">LOG OUT</button>
     </div>
   </div>
 
@@ -1213,35 +1817,10 @@
       <aside class="sidebar" style="width: 100%; box-sizing: border-box; height: fit-content;">
         <h3 style="font-family: 'Lilita One', cursive; font-size: 18px; letter-spacing: 1px;" data-i18n="topStreamers">OUR TOP STREAMERS</h3>
         <div class="streamer-list" id="leftStreamerList">
-          <a href="https://www.tiktok.com/@liam2004ll" target="_blank" class="streamer-card-link">
-            <div class="streamer-card">
-              <img src="liamtradespfp.jpg" alt="LIAM TRADES">
-              <div>
-                <strong>LIAM TRADES <img src="verify.png" class="verify-badge" alt="Verified"></strong>
-                <span>@liam2004ll</span>
-              </div>
-            </div>
-          </a>
-          <a href="https://www.tiktok.com/@medxlive" target="_blank" class="streamer-card-link">
-            <div class="streamer-card">
-              <img src="medxpfp.jpg" alt="MEDX">
-              <div>
-                <strong>MEDX <img src="verify.png" class="verify-badge" alt="Verified"></strong>
-                <span>@medxlive</span>
-              </div>
-            </div>
-          </a>
-          <a href="https://www.tiktok.com/@liamking_4000" target="_blank" class="streamer-card-link">
-            <div class="streamer-card">
-              <img src="liamkingpfp.jpg" alt="LIAM KING">
-              <div>
-                <strong>LIAM KING <img src="verify.png" class="verify-badge" alt="Verified"></strong>
-                <span>@liamking_4000</span>
-              </div>
-            </div>
-          </a>
         </div>
       </aside>
+
+      <button id="slowRevealToggleBtn" class="blur-btn slow-reveal-btn" onclick="toggleSlowReveal()" data-i18n="slowRevealOff">SLOW REVEAL OFF</button>
     </div>
 
     <main class="game-center">
@@ -1372,6 +1951,7 @@
           <option value="sasukebackground.png">SASUKE</option>
           <option value="mentalistbackground.png">MENTALIST</option>
           <option value="rickmortybackground.png">CHILLING RICK</option>
+          <option value="LuffyChristmasBackground.png">LUFFY CHRISTMAS</option>
         </select>
       </div>
 
@@ -1392,6 +1972,20 @@
           <span class="stretch-text" data-i18n="rollBtn">ROLL AGAIN !</span>
         </button>
 
+        <a href="https://zure-hta-production.up.railway.app/app" title="Download App" class="roll-btn" style="text-decoration: none !important; text-align: center !important; display: block !important; width: 100% !important; box-sizing: border-box !important; margin-top: 14px !important;">
+          <span class="stretch-text">DOWNLOAD APP</span>
+        </a>
+
+        <div class="vip-reset-notice">
+          <span class="vip-reset-notice-icon" aria-hidden="true">📌</span>
+          <span class="vip-reset-notice-text" data-i18n="vipResetNoticeHtml">All previous VIP streamers have been removed as part of a fresh start. To apply for VIP, join our <a href="https://discord.gg/d6AAGRGz" target="_blank" rel="noopener">Discord server</a>.</span>
+        </div>
+
+        <div class="vip-reset-notice scam-notice">
+          <span class="vip-reset-notice-icon" aria-hidden="true">⚠️</span>
+          <span class="vip-reset-notice-text" data-i18n="scamNoticeHtml">Beware of impersonators. Offline Dice has only one <a href="https://discord.gg/d6AAGRGz" target="_blank" rel="noopener">Discord server</a> and one <a href="https://www.tiktok.com/@offline.dice?lang=en" target="_blank" rel="noopener">TikTok</a> account. We do not have an app, and offline-dice.app is our only website.</span>
+        </div>
+
         <div class="counter-row">
           <div class="counter-side side-left">
             <span onclick="adjustCounter(-1)">-1</span>
@@ -1403,7 +1997,7 @@
           <div class="counter-center-wrapper">
             <div class="counter-item-selector">
               <div class="selected-item-btn" id="selectedItemBtn" onclick="toggleItemDropdown()">
-                <span class="dropdown-arrow">ג–²</span>
+                <span class="dropdown-arrow">▲</span>
                 <img src="basegarama.png" alt="Selected Item" id="selectedItemImg" class="item-img-display">
               </div>
               <div class="item-dropdown-menu" id="itemDropdownMenu">
@@ -1421,7 +2015,10 @@
                 </div>
               </div>
             </div>
-            <div class="counter-center" id="mainCounter">+0</div>
+            <div class="counter-number-wrap">
+              <div class="counter-center" id="mainCounter">+0</div>
+              <button type="button" class="counter-reset-btn" onclick="resetCounter()"><span aria-hidden="true">↺</span> <span data-i18n="counterReset">RESET</span></button>
+            </div>
           </div>
 
           <div class="counter-side side-right">
@@ -1432,20 +2029,16 @@
           </div>
         </div>
 
-        <a href="https://zure-hta-production.up.railway.app/app" title="Download App" class="roll-btn" style="text-decoration: none !important; text-align: center !important; display: block !important; width: 100% !important; box-sizing: border-box !important;">
-          <span class="stretch-text">DOWNLOAD APP</span>
-        </a>
-
         <div class="stats-container">
           <div class="stats-row">
-            <div class="stat-pill">נ² <span data-i18n="rollsToday">Rolls Today:</span> <strong id="rollsTodayCount" style="color: #FFEA3D; font-weight: 800;">0</strong></div>
-            <div class="stat-pill">נ¢ <span data-i18n="usersOnline">Users Online:</span> <strong id="usersOnlineCount" style="color: #22C55E; font-weight: 800;">0</strong></div>
+            <div class="stat-pill">🎲 <span data-i18n="rollsToday">Rolls Today:</span> <strong id="rollsTodayCount" style="color: #FFEA3D; font-weight: 800;">0</strong></div>
+            <div class="stat-pill">🟢 <span data-i18n="usersOnline">Users Online:</span> <strong id="usersOnlineCount" style="color: #22C55E; font-weight: 800;">0</strong></div>
           </div>
 
           <!-- GLOBAL DICE GOAL CARD -->
           <div class="global-goal-card">
             <div class="global-goal-header">
-              <span>נ <span data-i18n="globalGoalTitle">Global Goal:</span> 250,000 <span data-i18n="diceRolledText">Dice Rolled</span></span>
+              <span>🌍 <span data-i18n="globalGoalTitle">Global Goal:</span> 500,000 <span data-i18n="diceRolledText">Dice Rolled</span></span>
               <strong id="globalGoalPercent" style="color: #00D2FF;">0%</strong>
             </div>
             <div class="goal-bar-bg">
@@ -1453,7 +2046,7 @@
             </div>
             <div class="global-goal-footer">
               <span class="goal-update-note" data-i18n="goalUpdateNote">updates every 30 seconds | 24 hours until reset</span>
-              <span><span data-i18n="totalWorldRolls">Total World Rolls:</span> <strong id="globalDiceCount" style="color: #FFEA3D;">0</strong> / 250,000</span>
+              <span><span data-i18n="totalWorldRolls">Total World Rolls:</span> <strong id="globalDiceCount" style="color: #FFEA3D;">0</strong> / 500,000</span>
             </div>
           </div>
 
@@ -1506,56 +2099,56 @@
 
           <div class="wheel-controls-panel">
             <div class="wheel-panel-header">
-              <span class="wheel-panel-title">נ‘¥ NAMES & ENTRIES</span>
+              <span class="wheel-panel-title">👥 NAMES & ENTRIES</span>
               <span id="wheelEntryCountBadge" class="wheel-count-badge">0 / 100</span>
             </div>
 
             <textarea id="wheelNamesTextarea" class="wheel-names-input" placeholder="Player 1&#10;Player 2&#10;Player 3" oninput="updateWheelEntries()"></textarea>
 
             <div class="wheel-quick-actions">
-              <button class="wheel-action-btn" onclick="shuffleWheelEntries()">נ”€ Shuffle</button>
-              <button class="wheel-action-btn" onclick="sortWheelEntries()">נ”₪ Sort A-Z</button>
-              <button class="wheel-action-btn" onclick="deduplicateWheelEntries()">ג¨ Unique</button>
-              <button class="wheel-action-btn" onclick="loadSampleWheelEntries()">נ“‹ Samples</button>
-              <button class="wheel-action-btn clear-btn" onclick="clearWheelEntries()">נ—‘ן¸ Clear</button>
+              <button class="wheel-action-btn" onclick="shuffleWheelEntries()">🔀 Shuffle</button>
+              <button class="wheel-action-btn" onclick="sortWheelEntries()">🔤 Sort A-Z</button>
+              <button class="wheel-action-btn" onclick="deduplicateWheelEntries()">✨ Unique</button>
+              <button class="wheel-action-btn" onclick="loadSampleWheelEntries()">📋 Samples</button>
+              <button class="wheel-action-btn clear-btn" onclick="clearWheelEntries()">🗑️ Clear</button>
             </div>
 
             <div class="wheel-settings-section">
-              <div class="section-badge">ג™ן¸ SPIN PHYSICS</div>
+              <div class="section-badge">⚙️ SPIN PHYSICS</div>
               <div class="wheel-settings-grid">
                 <div class="wheel-setting-card">
                   <label for="wheelDurationSelect">Spin Duration</label>
                   <select id="wheelDurationSelect" class="wheel-select">
-                    <option value="3">ג¡ 3 Seconds (Fast)</option>
-                    <option value="5" selected>ג±ן¸ 5 Seconds (Standard)</option>
-                    <option value="8">ג³ 8 Seconds (Dramatic)</option>
-                    <option value="10">נ­ 10 Seconds (Showcase)</option>
-                    <option value="15">נ¬ 15 Seconds (Epic)</option>
+                    <option value="3">⚡ 3 Seconds (Fast)</option>
+                    <option value="5" selected>⏱️ 5 Seconds (Standard)</option>
+                    <option value="8">⏳ 8 Seconds (Dramatic)</option>
+                    <option value="10">🎭 10 Seconds (Showcase)</option>
+                    <option value="15">🎬 15 Seconds (Epic)</option>
                   </select>
                 </div>
 
                 <div class="wheel-setting-card">
                   <label for="wheelEasingSelect">Deceleration Style</label>
                   <select id="wheelEasingSelect" class="wheel-select">
-                    <option value="smooth" selected>נ Smooth Glide</option>
-                    <option value="bouncy">נ’¥ Bouncy Friction</option>
-                    <option value="sudden">נ›‘ Sudden Stop</option>
+                    <option value="smooth" selected>🌊 Smooth Glide</option>
+                    <option value="bouncy">💥 Bouncy Friction</option>
+                    <option value="sudden">🛑 Sudden Stop</option>
                   </select>
                 </div>
               </div>
             </div>
 
             <div class="wheel-settings-section">
-              <div class="section-badge">נ¨ VISUAL CUSTOMIZATION</div>
+              <div class="section-badge">🎨 VISUAL CUSTOMIZATION</div>
               <div class="wheel-settings-grid">
                 <div class="wheel-setting-card">
                   <label for="wheelThemeSelect">Color Palette</label>
                   <select id="wheelThemeSelect" class="wheel-select" onchange="changeWheelTheme()">
-                    <option value="vibrant" selected>נˆ Vibrant Rainbow</option>
-                    <option value="neon">ג¡ Neon Cyber</option>
-                    <option value="pastel">נ¸ Pastel Soft</option>
-                    <option value="gold">נ‘‘ Gold Luxury</option>
-                    <option value="monochrome">נ–₪ Dark Mono</option>
+                    <option value="vibrant" selected>🌈 Vibrant Rainbow</option>
+                    <option value="neon">⚡ Neon Cyber</option>
+                    <option value="pastel">🌸 Pastel Soft</option>
+                    <option value="gold">👑 Gold Luxury</option>
+                    <option value="monochrome">🖤 Dark Mono</option>
                   </select>
                 </div>
 
@@ -1587,7 +2180,7 @@
             </div>
 
             <div class="wheel-settings-section">
-              <div class="section-badge">נ” AUDIO & WINNER RULES</div>
+              <div class="section-badge">🔊 AUDIO & WINNER RULES</div>
               <div class="wheel-settings-grid">
                 <div class="wheel-setting-card full-width">
                   <div class="toggle-switch-row">
@@ -1645,15 +2238,6 @@
       <aside class="sidebar" style="width: 100%; box-sizing: border-box; height: fit-content;">
         <h3 style="font-family: 'Lilita One', cursive; font-size: 18px; letter-spacing: 1px;" data-i18n="topStreamers">OUR TOP STREAMERS</h3>
         <div class="streamer-list" id="rightStreamerList">
-          <a href="https://www.tiktok.com/@yarchis1" target="_blank" class="streamer-card-link">
-            <div class="streamer-card">
-              <img src="yarchispfp.jpg" alt="YARCHIS">
-              <div>
-                <strong>YARCHIS <img src="verify.png" class="verify-badge" alt="Verified"></strong>
-                <span>@yarchis1</span>
-              </div>
-            </div>
-          </a>
         </div>
       </aside>
 
@@ -1662,34 +2246,62 @@
 
   </div>
 
+  <!-- SITE INFO BOARD (bottom of the page) -->
+  <section class="site-info-board">
+    <div class="site-info-board-inner">
+      <div class="site-info-columns">
+        <div class="site-info-col">
+          <h4 class="site-info-heading" data-i18n="infoBoardResources">Resources</h4>
+          <a href="verify.html" target="_blank" class="site-info-link" data-i18n="infoBoardVerify">Verify Rolls</a>
+        </div>
+        <div class="site-info-col">
+          <h4 class="site-info-heading" data-i18n="infoBoardCommunity">Community</h4>
+          <a href="https://www.tiktok.com/@offline.dice?lang=en" target="_blank" rel="noopener" class="site-info-link">TikTok</a>
+          <a href="https://discord.gg/d6AAGRGz" target="_blank" rel="noopener" class="site-info-link">Discord</a>
+        </div>
+        <div class="site-info-col">
+          <h4 class="site-info-heading" data-i18n="infoBoardSafety">Safety</h4>
+          <a href="safety.html" target="_blank" class="site-info-link" data-i18n="infoBoardScam">Scam Warning</a>
+          <a href="report.html" target="_blank" class="site-info-link" data-i18n="infoBoardReport">Report a Problem</a>
+        </div>
+      </div>
+      <div class="site-info-bottom">
+        <span>&copy; <span id="siteInfoYear">2026</span> Offline Dice. <span data-i18n="infoBoardRights">All rights reserved.</span></span>
+        <a href="terms.html" target="_blank" class="site-info-bottom-link" data-i18n="infoBoardTerms">Terms of Use</a>
+        <a href="privacy.html" target="_blank" class="site-info-bottom-link" data-i18n="infoBoardPrivacy">Privacy Policy</a>
+      </div>
+    </div>
+  </section>
+  <script data-cfasync="false">(function(){var y=document.getElementById("siteInfoYear");y&&(y.textContent=new Date().getFullYear())})();</script>
+
   <footer class="site-footer">
     <div class="footer-left-group">
       <button id="openVipLoginBtn" class="vip-footer-btn" data-i18n="vipLogin">VIP LOGIN</button>
 
       <div class="lang-dropup-container">
-        <button id="langDropupBtn" class="lang-footer-btn" onclick="toggleLangMenu()">נ ENGLISH ג–²</button>
+        <button id="langDropupBtn" class="lang-footer-btn" onclick="toggleLangMenu()">🌐 ENGLISH ▲</button>
         <div id="langDropupMenu" class="lang-dropup-menu">
-          <div class="lang-option" onclick="selectLanguage('en', 'נ ENGLISH ג–²')"><img src="english.png" alt="English" class="lang-flag-img"> English</div>
-          <div class="lang-option" onclick="selectLanguage('id', 'נ INDONESIAN ג–²')"><img src="indonesia.png" alt="Indonesian" class="lang-flag-img"> Indonesian</div>
-          <div class="lang-option" onclick="selectLanguage('fr', 'נ FRANֳ‡AIS ג–²')"><img src="france.png" alt="Franֳ§ais" class="lang-flag-img"> Franֳ§ais</div>
-          <div class="lang-option" onclick="selectLanguage('ru', 'נ RUSSIAN ג–²')"><img src="russian.png" alt="Russian" class="lang-flag-img"> Russian</div>
-          <div class="lang-option" onclick="selectLanguage('es', 'נ ESPAֳ‘OL ג–²')"><img src="spain.png" alt="Espaֳ±ol" class="lang-flag-img"> Espaֳ±ol</div>
-          <div class="lang-option" onclick="selectLanguage('de', 'נ GERMAN ג–²')"><img src="german.png" alt="German" class="lang-flag-img"> German</div>
+          <div class="lang-option" onclick="selectLanguage('en', '🌐 ENGLISH ▲')"><img src="english.png" alt="English" class="lang-flag-img"> English</div>
+          <div class="lang-option" onclick="selectLanguage('id', '🌐 INDONESIAN ▲')"><img src="indonesia.png" alt="Indonesian" class="lang-flag-img"> Indonesian</div>
+          <div class="lang-option" onclick="selectLanguage('fr', '🌐 FRANÇAIS ▲')"><img src="france.png" alt="Français" class="lang-flag-img"> Français</div>
+          <div class="lang-option" onclick="selectLanguage('ru', '🌐 RUSSIAN ▲')"><img src="russian.png" alt="Russian" class="lang-flag-img"> Russian</div>
+          <div class="lang-option" onclick="selectLanguage('es', '🌐 ESPAÑOL ▲')"><img src="spain.png" alt="Español" class="lang-flag-img"> Español</div>
+          <div class="lang-option" onclick="selectLanguage('de', '🌐 GERMAN ▲')"><img src="german.png" alt="German" class="lang-flag-img"> German</div>
         </div>
       </div>
     </div>
 
     <div class="footer-center-group">
-      <a href="https://www.tiktok.com/@yarchis1" target="_blank" class="tiktok-footer-btn" data-i18n="ourTikTok">OUR TIKTOK</a>
-      <a href="https://discord.gg/XSNDFruwR" target="_blank" class="discord-footer-btn" data-i18n="ourDiscord">OUR DISCORD</a>
+      <a href="https://www.tiktok.com/@offline.dice?lang=en" target="_blank" class="tiktok-footer-btn" data-i18n="ourTikTok">OUR TIKTOK</a>
+      <a href="https://discord.gg/d6AAGRGz" target="_blank" class="discord-footer-btn" data-i18n="ourDiscord">OUR DISCORD</a>
     </div>
 
     <!-- BOTTOM RIGHT NEWS TICKER BANNER -->
     <div class="news-ticker-bar">
-      <div class="news-ticker-badge">נ“¢ UPDATES</div>
+      <div class="news-ticker-badge">📢 UPDATES</div>
       <div class="news-ticker-content">
         <div class="news-ticker-text" id="newsTickerText">
-          נ‰ NEW "MENTALIST נ˜¡" BACKGROUND IS NOW LIVE! ג€¢ נ² WELCOME TO OFFLINE DICE ג€” 100% FAIR CSPRNG ROLLS ג€¢ נ€ JOIN OUR DISCORD TO APPLY FOR TOP STREAMER LIST! FOLLOW OUR TIKTOK LINKED IN THE BOTTOM OF THE SCREEN! נ€ 
+          🎉 NEW "MENTALIST 😡" BACKGROUND IS NOW LIVE! • 🎲 WELCOME TO OFFLINE DICE — 100% FAIR CSPRNG ROLLS • 🚀 JOIN OUR DISCORD TO APPLY FOR TOP STREAMER LIST! FOLLOW OUR TIKTOK LINKED IN THE BOTTOM OF THE SCREEN! 🍀 
         </div>
       </div>
     </div>
@@ -1702,7 +2314,7 @@
 
   <div id="winnerModal" class="winner-modal">
     <div class="winner-card">
-      <h2>נ‰ WINNER! נ‰</h2>
+      <h2>🎉 WINNER! 🎉</h2>
       <div id="winnerNameDisplay" class="winner-name-display">PLAYER 1</div>
       <button class="winner-close-btn" onclick="closeWinnerModal()">CLOSE</button>
     </div>
@@ -1728,12 +2340,12 @@
     </div>
   </div>
 
-  <div id="successToast" class="success-toast">VIP Access Granted Successfully! נ‰</div>
+  <div id="successToast" class="success-toast">VIP Access Granted Successfully! 🎉</div>
 
   <!-- SYSTEM UPDATE ANNOUNCEMENT MODAL -->
   <div id="resetNoticeModal" class="reset-modal-overlay">
     <div class="reset-modal-card">
-      <div class="reset-modal-icon">ג ן¸</div>
+      <div class="reset-modal-icon">⚠️</div>
       <h2 class="reset-modal-title">SYSTEM UPDATE IN PROGRESS</h2>
       <p class="reset-modal-text">offline dice is about to reset in 5 minutes, sorry for the inconvenience</p>
       <div id="resetCountdownTimer" class="reset-modal-timer">05:00</div>
@@ -1745,6 +2357,6 @@
   <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-functions-compat.js"></script>
-<script data-cfasync="false" src="script.js"></script>
+<script data-cfasync="false" src="script.js?v=5"></script>
 </body>
 </html>

@@ -25,24 +25,6 @@ body.bg-ronaldo {
 }
 
 
-/* Dravenox Background Theme */
-body.bg-dravenox {
-  background-image: url('dravenoxbackground.png');
-  --theme-accent: #ff2a2a;
-  --theme-accent-dark: #990000;
-  --theme-panel-border: #ff5555;
-}
-
-/* Liam Background Theme */
-body.bg-liamking {
-  background-image: url('liamkingbackground.png') !important;
-  --theme-accent: #0070FF;
-  --theme-accent-dark: #0040B3;
-  --theme-panel-border: #3399FF;
-  --vip-outline: #0055FF;
-}
-
-
 header {
   text-align: center;
   padding: 20px 20px 5px 20px;
